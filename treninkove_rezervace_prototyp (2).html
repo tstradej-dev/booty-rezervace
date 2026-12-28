@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tréninkové rezervace</title>
+<style>
+:root{--navy:#101c35;--blue:#356df3;--bg:#f4f7fb;--muted:#718096;--line:#e4eaf2;--green:#16865b;--amber:#c47a12;--red:#c43d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#17243b;font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,#101c35,#1b3159);color:white;padding:25px max(22px,calc((100vw - 1120px)/2)) 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:#356df3;display:grid;place-items:center;font-size:21px;font-weight:800}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:#b9c7df;font-size:12px}.admin{border:1px solid #536583;background:#263a5c;color:white;border-radius:10px;padding:10px 14px;cursor:pointer}
+main{max-width:1120px;margin:26px auto;padding:0 20px}.intro{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:20px}.intro h2{margin:0;font-size:27px;letter-spacing:-.7px}.intro p{margin:5px 0 0;color:var(--muted)}.month{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:12px;padding:7px}.month button{border:0;background:#f0f4fa;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:18px}.month strong{min-width:120px;text-align:center}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,.8fr);gap:20px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card,.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 4px 16px #1a2c4a08}.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.date{font-size:11px;color:var(--muted);font-weight:750;letter-spacing:.6px;text-transform:uppercase}.card h3{margin:5px 0 0;font-size:17px}.pill{font-size:11px;font-weight:700;padding:5px 9px;border-radius:20px;white-space:nowrap}.open{background:#e8f7ef;color:var(--green)}.few{background:#fff3df;color:var(--amber)}.full{background:#ffeaed;color:var(--red)}.card.is-selected{border:2px solid var(--green);background:#effaf4;box-shadow:0 0 0 3px #16865b18}.card.is-selected .bar i{background:var(--green)}.card.is-selected .select-btn{background:var(--green)}.selected{background:#eef8f1;border:1px solid #ccebd7;color:#175d3c}.selected strong{display:block;margin-bottom:6px}.selected ul{margin:5px 0 0;padding-left:19px}.special-tag{display:inline-block;margin-top:8px;padding:4px 8px;border-radius:7px;background:#eee9ff;color:#6546b8;font-size:10px;font-weight:800;letter-spacing:.2px}.success-mark{width:48px;height:48px;border-radius:50%;background:#e8f7ef;color:var(--green);display:grid;place-items:center;font-size:26px;font-weight:800;margin-bottom:12px}.count{display:flex;align-items:baseline;gap:5px;margin:18px 0 9px}.count b{font-size:27px;letter-spacing:-1px}.count span{font-size:12px;color:var(--muted)}.bar{height:7px;border-radius:8px;background:#edf1f6;overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:var(--blue)}.card-foot{display:flex;align-items:center;justify-content:space-between;margin-top:15px}.card-foot small{color:var(--muted)}button.primary{border:0;border-radius:10px;background:var(--blue);color:white;padding:10px 13px;font-weight:700;cursor:pointer}button.primary:disabled{background:#cbd4e2;cursor:not-allowed}.panel h3{margin:0 0 5px;font-size:17px}.panel .sub{color:var(--muted);font-size:12px;margin:0 0 16px}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}.field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white}.selected{background:#f3f6fc;border-radius:10px;padding:11px;margin:12px 0;color:#42516a;font-size:13px}.panel button.primary{width:100%}.tabs{display:flex;gap:6px;margin:0 0 14px}.tabs button{border:0;background:#eef2f8;color:#526078;padding:8px 11px;border-radius:9px;cursor:pointer;font-weight:650;font-size:12px}.tabs button.active{background:var(--navy);color:white}.admin-content{display:none}.admin-content.active{display:block}.list{max-height:270px;overflow:auto}.item{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.item:last-child{border:0}.item b{display:block}.item small{color:var(--muted)}.muted{color:var(--muted)}.notice{margin-top:20px;padding:13px 15px;border-radius:12px;background:#fff8e9;color:#79531b;font-size:12px;border:1px solid #f3e5c4}
+
+.modal-backdrop{position:fixed;inset:0;background:#0b1730a8;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal{background:white;border-radius:18px;padding:22px;width:min(100%,440px);box-shadow:0 20px 70px #0004}
+.modal h3{margin:0 0 5px}.modal p{margin:0 0 15px;color:var(--muted);font-size:13px}
+.modal textarea{width:100%;min-height:95px;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;resize:vertical}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.secondary{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 13px;cursor:pointer}
+.cancel-link{border:0;background:none;color:var(--red);font-weight:700;cursor:pointer;padding:5px 0;font-size:12px}
+@media(max-width:760px){main{margin:19px auto}.layout{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.intro{align-items:flex-start;flex-direction:column}.intro h2{font-size:24px}}
+@media(max-width:440px){.cards{grid-template-columns:1fr}.card{padding:15px}header{padding:18px}.admin{padding:9px 10px;font-size:12px}}
+</style></head>
+<body>
+<header><div class="top"><div class="brand"><div class="logo">A</div><div><h1>Tréninkové rezervace</h1><p>Rezervace atletických tréninků</p></div></div><button class="admin" onclick="requestAdmin()">Administrace ↗</button></div></header>
+<main>
+<div class="intro"><div><h2>Vyber si svůj trénink</h2><p>Označ jeden nebo více termínů a potvrď účast.</p></div><div class="month"><button onclick="changeMonth(-1)">‹</button><strong id="monthLabel">Leden 2027</strong><button onclick="changeMonth(1)">›</button></div></div>
+<div class="layout"><section><div class="cards" id="cards"></div></section>
+<aside>
+<div class="panel"><h3>Moje rezervace</h3><p class="sub">Vyber své jméno a termíny, kterých se zúčastníš.</p>
+<div class="field"><label>Atlet</label><select id="athlete"><option value="">Vyber atleta…</option></select></div>
+<div class="field"><label>Nové jméno (pokud v seznamu není)</label><input id="newAthlete" placeholder="Jméno a příjmení"></div>
+<div class="selected" id="selection">Zatím nemáš vybrané žádné termíny.</div>
+<button class="primary" onclick="reserve()">Potvrdit vybrané termíny</button>
+<p class="sub" style="margin:12px 0 0">Při plném termínu můžeš požádat o místo na čekací listině.</p></div>
+<div class="panel" style="margin-top:14px"><h3>Moje nadcházející účasti</h3><p class="sub">Rezervace uložené v tomto prohlížeči</p><div id="myBookings" class="list"></div></div>
+</aside></div>
+<div class="panel" id="adminPanel" style="display:none;margin-top:20px"><h3>Administrace</h3><p class="sub">Správa atletů, rezervací a historie změn</p><div class="tabs"><button class="active" onclick="tab('overview',this)">Přehled</button><button onclick="tab('athletes',this)">Atleti</button><button onclick="tab('history',this)">Historie</button></div><div id="overview" class="admin-content active"></div><div id="athletes" class="admin-content"></div><div id="history" class="admin-content"></div></div>
+<div class="notice"><b>Prototyp:</b> data se nyní ukládají pouze v tomto prohlížeči. Pro společný online provoz více uživatelů bude potřeba připojit sdílenou databázi a zabezpečenou administraci.</div>
+</main>
+<div class="modal-backdrop" id="pinModal">
+ <div class="modal">
+  <h3>Přístup do administrace</h3>
+  <p>Zadej PIN pro otevření administrace.</p>
+  <input id="adminPin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit" onkeydown="if(event.key==='Enter')verifyPin()">
+  <div class="modal-actions"><button class="secondary" onclick="closePin()">Zpět</button><button class="primary" onclick="verifyPin()">Odemknout</button></div>
+ </div>
+</div>
+<div class="modal-backdrop" id="editSessionModal">
+ <div class="modal">
+  <h3>Upravit trénink</h3>
+  <p>Změň datum, čas nebo označení tréninku.</p>
+  <div class="field"><label>Datum</label><input id="editSessionDate" type="date"></div>
+  <div class="field"><label>Čas</label><input id="editSessionTime" type="text"></div>
+  <div class="field"><label style="display:flex;align-items:center;gap:8px"><input id="editSessionSpecial" type="checkbox" style="width:auto"> Speciální termín navíc</label></div>
+  <div class="modal-actions"><button class="secondary" onclick="closeEditSession()">Zpět</button><button class="primary" onclick="saveEditSession()">Uložit změny</button></div>
+ </div>
+</div>
+<div class="modal-backdrop" id="successModal"><div class="modal"><div class="success-mark">✓</div><h3>Máte termíny potvrzené</h3><p id="successInfo">Vaše rezervace byly úspěšně uloženy.</p><div id="successDates" class="selected"></div><div class="modal-actions"><button class="primary" onclick="closeSuccess()">Hotovo</button></div></div></div>
+<div class="modal-backdrop" id="cancelModal">
+ <div class="modal">
+  <h3>Zrušit rezervaci?</h3>
+  <p id="cancelInfo">Uveď prosím důvod zrušení. Záznam se uloží do historie.</p>
+  <textarea id="cancelReason" placeholder="Např. nemoc, školní akce, osobní důvody…"></textarea>
+  <div class="modal-actions"><button class="secondary" onclick="closeCancel()">Zpět</button><button class="primary" onclick="confirmCancel()">Potvrdit zrušení</button></div>
+ </div>
+</div>
+<script>
+const KEY='training-booking-prototype-v1';let state=JSON.parse(localStorage.getItem(KEY)||'null')||{athletes:[],bookings:[],wait:[],history:[],cancelledSessions:[],extraSessions:[],capacity:14};state.capacity=state.capacity||14;state.cancelledSessions=state.cancelledSessions||[];state.extraSessions=state.extraSessions||[];let month=new Date(2027,0,1),selected=[];
+const months=['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function log(action,name,date){state.history.unshift({action,name,date,at:new Date().toLocaleString('cs-CZ')})}
+function datesForMonth(){let y=month.getFullYear(),m=month.getMonth(),out=[];let d=new Date(y,m,1);while(d.getMonth()===m){let k=iso(d);if([1,3,5].includes(d.getDay())&&!state.cancelledSessions.includes(k))out.push(new Date(d));d.setDate(d.getDate()+1)}state.extraSessions.forEach(x=>{let dt=new Date(x.date+'T12:00:00');if(dt.getFullYear()===y&&dt.getMonth()===m&&!state.cancelledSessions.includes(x.date)&&!out.some(z=>iso(z)===x.date))out.push(dt)});return out.sort((a,b)=>a-b)}
+function sessionTime(k){let x=state.extraSessions.find(s=>s.date===k);return x?x.time:'17:00–18:00'}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function nice(d){return d.toLocaleDateString('cs-CZ',{day:'numeric',month:'numeric'})}
+function bookings(date){return state.bookings.filter(x=>x.date===date)}
+function render(){document.getElementById('monthLabel').textContent=months[month.getMonth()]+' '+month.getFullYear();let cards=document.getElementById('cards');cards.innerHTML='';datesForMonth().forEach(d=>{let key=iso(d),n=bookings(key).length,free=Math.max(0,state.capacity-n),status=free===0?'Plno':free<=2?'Poslední místa':'Volná místa',cls=free===0?'full':free<=2?'few':'open';let el=document.createElement('article');el.className='card'+(selected.includes(key)?' is-selected':'');el.innerHTML=`<div class="card-top"><div><div class="date">${d.toLocaleDateString('cs-CZ',{weekday:'long'}).toUpperCase()} · ${nice(d)}</div><h3>Booty trénink</h3>${state.extraSessions.some(x=>x.date===key&&x.special)?'<span class="special-tag">SPECIÁLNÍ TERMÍN NAVÍC</span>':''}</div><span class="pill ${cls}">${status}</span></div><div class="count"><b>${n}</b><span>/ ${state.capacity} míst obsazeno</span></div><div class="bar"><i style="width:${n/state.capacity*100}%"></i></div><div class="card-foot"><small>${sessionTime(key)}</small><button class="primary select-btn" ${free===0?'disabled':''} onclick="pick('${key}')">${selected.includes(key)?'Vybráno ✓':'Vybrat termín'}</button></div>`;cards.appendChild(el)});
+let sel=selected.map(x=>nice(new Date(x+'T12:00:00')));document.getElementById('selection').innerHTML=sel.length?`<strong>Vybrané termíny (${sel.length})</strong><ul>${selected.map(x=>{let d=new Date(x+'T12:00:00');return `<li>${d.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'})} · ${sessionTime(x)}</li>`}).join('')}</ul>`:'<strong>Vybrané termíny</strong>Zatím nemáš vybrané žádné termíny.';
+let s=document.getElementById('athlete'),v=s.value;s.innerHTML='<option value="">Vyber atleta…</option>'+state.athletes.map(a=>`<option>${escapeHtml(a)}</option>`).join('');s.value=v;
+let person=v||document.getElementById('newAthlete').value.trim();document.getElementById('myBookings').innerHTML=person?state.bookings.filter(b=>b.name===person).map(b=>`<div class="item"><b>${escapeHtml(person)}</b><small>${b.date} · ${b.status==='wait'?'Čekací listina':'Rezervováno'}</small><button class="cancel-link" onclick="openCancel('${b.date}','${escapeHtml(person).replace(/'/g,"\\\\'")}')">Zrušit rezervaci</button></div>`).join('')||'<small class="muted">Žádné rezervace.</small>':'<small class="muted">Vyber atleta pro zobrazení rezervací.</small>';
+adminRender()}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pick(k){selected=selected.includes(k)?selected.filter(x=>x!==k):[...selected,k];render()}
+function reserve(){
+ let name=document.getElementById('athlete').value||document.getElementById('newAthlete').value.trim();
+ if(!name||!selected.length){alert('Vyber atleta nebo zadej nové jméno a alespoň jeden termín.');return}
+ if(!state.athletes.includes(name)){state.athletes.push(name);log('Přidán atlet',name,'Evidence atletů')}
+ const chosen=[...selected],confirmed=[],waitingDates=[];
+ chosen.forEach(k=>{
+  if(state.bookings.some(b=>b.date===k&&b.name===name)||state.wait.some(w=>w.date===k&&w.name===name))return;
+  if(bookings(k).length<state.capacity){state.bookings.push({date:k,name,status:'booked'});log('Rezervace vytvořena',name,k);confirmed.push(k)}
+  else{state.wait.push({date:k,name});log('Čekací listina',name,k);waitingDates.push(k)}
+ });
+ const label=k=>{let d=new Date(k+'T12:00:00');return d.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'})+' · '+sessionTime(k)};
+ selected=[];document.getElementById('newAthlete').value='';document.getElementById('athlete').value=name;save();
+ document.getElementById('successInfo').textContent='Rezervace pro '+name+' byla zpracována.';
+ document.getElementById('successDates').innerHTML=[...confirmed.map(k=>'Potvrzeno: '+label(k)),...waitingDates.map(k=>'Čekací listina: '+label(k))].map(x=>'• '+escapeHtml(x)).join('<br>')||'Vybrané termíny už byly dříve zpracovány.';
+ document.getElementById('successModal').style.display='flex';
+}
+function closeSuccess(){document.getElementById('successModal').style.display='none'}
+let cancelTarget=null;
+function openCancel(date,name){cancelTarget={date,name};document.getElementById('cancelInfo').textContent=`${name} · ${date}. Napiš prosím důvod zrušení. Záznam zůstane v historii.`;document.getElementById('cancelReason').value='';document.getElementById('cancelModal').style.display='flex'}
+function closeCancel(){document.getElementById('cancelModal').style.display='none';cancelTarget=null}
+function confirmCancel(){let reason=document.getElementById('cancelReason').value.trim();if(!reason){alert('Vyplň prosím důvod zrušení.');return}if(!cancelTarget)return;let {date,name}=cancelTarget;state.bookings=state.bookings.filter(b=>!(b.date===date&&b.name===name));log('Rezervace zrušena',name,date+' · Důvod: '+reason);let waiting=state.wait.findIndex(w=>w.date===date);if(waiting>=0){let next=state.wait.splice(waiting,1)[0];state.bookings.push({date,name:next.name,status:'booked'});log('Místo nabídnuto z čekací listiny',next.name,date)}closeCancel();save()}
+function changeMonth(n){month.setMonth(month.getMonth()+n);selected=[];render()}
+const ADMIN_PIN='1122';let adminUnlocked=false;
+function requestAdmin(){if(adminUnlocked){toggleAdmin();return}document.getElementById('adminPin').value='';document.getElementById('pinModal').style.display='flex';document.getElementById('adminPin').focus()}
+function closePin(){document.getElementById('pinModal').style.display='none'}
+function verifyPin(){let entered=document.getElementById('adminPin').value;if(entered===ADMIN_PIN){adminUnlocked=true;closePin();toggleAdmin()}else{alert('Nesprávný PIN.');document.getElementById('adminPin').value='';document.getElementById('adminPin').focus()}}
+function toggleAdmin(){let p=document.getElementById('adminPanel');p.style.display=p.style.display==='none'?'block':'none';adminRender()}
+function tab(id,b){document.querySelectorAll('.admin-content').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+let editingSessionDate=null;
+function editSession(date){let x=state.extraSessions.find(s=>s.date===date);editingSessionDate=date;document.getElementById('editSessionDate').value=date;document.getElementById('editSessionTime').value=sessionTime(date);document.getElementById('editSessionSpecial').checked=!!(x&&x.special);document.getElementById('editSessionModal').style.display='flex'}
+function closeEditSession(){document.getElementById('editSessionModal').style.display='none';editingSessionDate=null}
+function saveEditSession(){
+ if(!editingSessionDate)return;
+ let newDate=document.getElementById('editSessionDate').value,time=document.getElementById('editSessionTime').value.trim(),special=document.getElementById('editSessionSpecial').checked;
+ if(!newDate||!time){alert('Vyplň datum a čas tréninku.');return}
+ let oldDate=editingSessionDate;
+ if(newDate!==oldDate&&(bookings(newDate).length||state.wait.some(w=>w.date===newDate))){alert('Na nový termín už existují rezervace nebo čekající. Vyber jiné datum.');return}
+ let dt=new Date(newDate+'T12:00:00'),regular=[1,3,5].includes(dt.getDay());
+ if(newDate!==oldDate&&regular&&!state.cancelledSessions.includes(newDate)){alert('Na zvolené datum už je pravidelný trénink.');return}
+ if(newDate!==oldDate){
+  state.bookings.forEach(b=>{if(b.date===oldDate)b.date=newDate});
+  state.wait.forEach(w=>{if(w.date===oldDate)w.date=newDate});
+  state.cancelledSessions.push(oldDate);
+  state.extraSessions=state.extraSessions.filter(x=>x.date!==oldDate);
+ }
+ state.cancelledSessions=state.cancelledSessions.filter(x=>x!==newDate);
+ state.extraSessions=state.extraSessions.filter(x=>x.date!==newDate);
+ state.extraSessions.push({date:newDate,time,special});
+ log('Trénink upraven','Administrátor',oldDate===newDate?newDate+' · '+time+(special?' · speciální termín navíc':''):oldDate+' → '+newDate+' · '+time+(special?' · speciální termín navíc':''));
+ month=new Date(newDate+'T12:00:00');closeEditSession();save();alert('Trénink byl upraven.');
+}
+function saveCapacity(){let val=Number(document.getElementById('capacityInput').value);if(!Number.isInteger(val)||val<1||val>200){alert('Zadej kapacitu od 1 do 200 míst.');return}state.capacity=val;log('Změněna kapacita','Administrátor',val+' míst na trénink');save();alert('Kapacita byla uložena.')}
+function addSession(){let date=document.getElementById('adminDate').value,time=document.getElementById('adminTime').value.trim();if(!date||!time){alert('Vyplň datum a čas tréninku.');return}let dt=new Date(date+'T12:00:00');let regular=[1,3,5].includes(dt.getDay());if(!state.cancelledSessions.includes(date)&&(regular||state.extraSessions.some(x=>x.date===date))){alert('Na tento den už je trénink naplánovaný.');return}state.cancelledSessions=state.cancelledSessions.filter(x=>x!==date);state.extraSessions=state.extraSessions.filter(x=>x.date!==date);state.extraSessions.push({date,time});log('Přidán trénink','Administrátor',date+' · '+time);month=new Date(date+'T12:00:00');save();alert('Nový termín byl přidán.')}
+function cancelSession(date){if(!confirm('Opravdu zrušit celý trénink '+date+'? Rezervace i čekací listina pro tento termín budou zrušeny.'))return;let removed=state.bookings.filter(b=>b.date===date);let waiting=state.wait.filter(w=>w.date===date);state.bookings=state.bookings.filter(b=>b.date!==date);state.wait=state.wait.filter(w=>w.date!==date);state.cancelledSessions.push(date);state.extraSessions=state.extraSessions.filter(x=>x.date!==date);log('Trénink zrušen','Administrátor',date+` · zrušeno rezervací: ${removed.length}, čekajících: ${waiting.length}`);save();alert('Trénink byl zrušen a jeho rezervace byly odstraněny.')}
+function adminRender(){document.getElementById('overview').innerHTML=`<div class="item"><b>${state.athletes.length} atletů v evidenci</b><small>${state.bookings.length} aktivních rezervací · ${state.wait.length} čekajících</small></div><div class="item"><b>Kapacita ${state.capacity} míst</b><small>Výchozí kapacita každého tréninku</small></div><h4 style="margin:18px 0 8px">Kapacita tréninků</h4><div class="field"><label>Počet míst na jeden trénink</label><input id="capacityInput" type="number" min="1" max="200" value="${state.capacity}"></div><button class="primary" onclick="saveCapacity()">Uložit kapacitu</button><h4 style="margin:18px 0 8px">Přidat nový termín</h4><div class="field"><label>Datum</label><input id="adminDate" type="date"></div><div class="field"><label>Čas</label><input id="adminTime" type="text" value="17:00–18:00"></div><button class="primary" onclick="addSession()">Přidat termín</button><h4 style="margin:20px 0 8px">Naplánované tréninky</h4><div class="list">${datesForMonth().map(d=>{let k=iso(d);return `<div class="item"><b>${d.toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'})}</b><small>${sessionTime(k)} · ${bookings(k).length} rezervací</small><button class="cancel-link" style="color:var(--blue);margin-right:12px" onclick="editSession('${k}')">Upravit</button><button class="cancel-link" onclick="cancelSession('${k}')">Zrušit tento trénink</button></div>`}).join('')||'<p class="muted">V tomto měsíci nejsou naplánované tréninky.</p>'}</div>`;document.getElementById('athletes').innerHTML=state.athletes.length?state.athletes.map(a=>`<div class="item">${escapeHtml(a)}</div>`).join(''):'<p class="muted">Zatím nebyli přidáni žádní atleti.</p>';document.getElementById('history').innerHTML=state.history.length?state.history.map(h=>`<div class="item"><b>${escapeHtml(h.action)} · ${escapeHtml(h.name)}</b><small>${escapeHtml(h.date)} · ${escapeHtml(h.at)}</small></div>`).join(''):'<p class="muted">Zatím bez záznamů.</p>'}
+document.getElementById('athlete').addEventListener('change',render);document.getElementById('newAthlete').addEventListener('input',render);render();
+</script></body></html>
